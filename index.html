@@ -1269,8 +1269,63 @@ let zoom = 0.7;
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.resume-page').style.transform = `scale(${zoom})`;
     document.querySelector('.resume-page').style.transformOrigin = 'top center';
-    updatePreview();
+    loadDefaultData();
 });
+
+async function loadDefaultData() {
+    try {
+        const res = await fetch('resume-data.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById('firstName').value = data.firstName || '';
+        document.getElementById('lastName').value = data.lastName || '';
+        document.getElementById('position').value = data.position || '';
+        document.getElementById('email').value = data.email || '';
+        document.getElementById('phone').value = data.phone || '';
+        document.getElementById('city').value = data.city || '';
+        document.getElementById('website').value = data.website || '';
+        document.getElementById('summary').value = data.summary || '';
+        if (data.photo) {
+            photoDataURL = data.photo;
+            document.getElementById('photoPreview').src = data.photo;
+            document.getElementById('photoPreview').style.display = 'block';
+            document.getElementById('photoPlaceholder').style.display = 'none';
+        }
+        skills = data.skills || [];
+        renderSkills();
+        clearEntries('experienceContainer');
+        (data.experience || []).forEach(exp => {
+            addExperience();
+            const cards = document.querySelectorAll('#experienceContainer .entry-card');
+            const card = cards[cards.length - 1];
+            card.querySelector('.exp-title-input').value = exp.title || '';
+            card.querySelector('.exp-company-input').value = exp.company || '';
+            card.querySelector('.exp-start-input').value = exp.start || '';
+            card.querySelector('.exp-end-input').value = exp.end || '';
+            card.querySelector('.exp-desc-input').value = exp.desc || '';
+        });
+        clearEntries('educationContainer');
+        (data.education || []).forEach(edu => {
+            addEducation();
+            const cards = document.querySelectorAll('#educationContainer .entry-card');
+            const card = cards[cards.length - 1];
+            card.querySelector('.edu-title-input').value = edu.title || '';
+            card.querySelector('.edu-company-input').value = edu.company || '';
+            card.querySelector('.edu-start-input').value = edu.start || '';
+            card.querySelector('.edu-end-input').value = edu.end || '';
+            card.querySelector('.edu-desc-input').value = edu.desc || '';
+        });
+        clearEntries('languagesContainer');
+        (data.languages || []).forEach(lang => {
+            addLanguage();
+            const cards = document.querySelectorAll('#languagesContainer .entry-card');
+            const card = cards[cards.length - 1];
+            card.querySelector('.lang-name-input').value = lang.name || '';
+            if (lang.level) card.querySelector('.lang-level-input').value = lang.level;
+        });
+        updatePreview();
+    } catch (e) {}
+}
 
 function toggleSection(header) {
     const body = header.nextElementSibling;
